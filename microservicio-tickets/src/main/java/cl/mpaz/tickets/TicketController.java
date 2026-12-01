@@ -39,27 +39,21 @@ public class TicketController {
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket no encontrado"));
     }
 
-    // POST /api/tickets -> crea un ticket (@Valid aplica las validaciones de la entidad)
+    // POST /api/tickets -> crea un ticket (el id viene desde la app)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Ticket crear(@Valid @RequestBody Ticket ticket) {
-        ticket.setId(null); // el id lo genera la base de datos
+        if (ticket.getId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Falta el id del ticket");
+        }
         return repositorio.save(ticket);
     }
 
-    // PUT /api/tickets/{id} -> actualiza un ticket existente
+    // PUT /api/tickets/{id} -> actualiza el ticket (si no existe, lo crea)
     @PutMapping("/{id}")
     public Ticket actualizar(@PathVariable Long id, @Valid @RequestBody Ticket nuevo) {
-        Ticket existente = obtener(id);
-        existente.setTitulo(nuevo.getTitulo());
-        existente.setCategoria(nuevo.getCategoria());
-        existente.setUbicacion(nuevo.getUbicacion());
-        existente.setDescripcion(nuevo.getDescripcion());
-        existente.setPrioridad(nuevo.getPrioridad());
-        existente.setEstado(nuevo.getEstado());
-        existente.setSolicitanteNombre(nuevo.getSolicitanteNombre());
-        existente.setAsignadoNombre(nuevo.getAsignadoNombre());
-        return repositorio.save(existente);
+        nuevo.setId(id);
+        return repositorio.save(nuevo);
     }
 
     // DELETE /api/tickets/{id} -> elimina, o 404 si no existe
