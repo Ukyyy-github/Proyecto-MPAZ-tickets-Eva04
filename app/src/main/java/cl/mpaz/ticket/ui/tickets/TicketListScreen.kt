@@ -57,6 +57,7 @@ fun TicketListScreen(
     val vista by viewModel.vista.collectAsState()
     val filtro by viewModel.filtro.collectAsState()
     val puedeCrear = usuario?.let { ReglasTicket.puedeCrear(it) } == true
+    val clima by viewModel.clima.collectAsState()
 
     Scaffold(
         topBar = {
@@ -100,6 +101,13 @@ fun TicketListScreen(
                     )
                 }
             }
+
+            Text(
+                clima,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
 
             // Vista: todos / míos / asignados a mí
             Row(

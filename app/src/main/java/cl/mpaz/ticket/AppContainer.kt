@@ -4,8 +4,10 @@ import android.app.Application
 import android.content.Context
 import cl.mpaz.ticket.data.AdjuntoStorage
 import cl.mpaz.ticket.data.local.AppDatabase
+import cl.mpaz.ticket.data.remote.RetrofitClient
 import cl.mpaz.ticket.data.repository.LocalTicketRepository
 import cl.mpaz.ticket.data.repository.LocalUsuarioRepository
+import cl.mpaz.ticket.data.repository.RemoteTicketRepository
 import cl.mpaz.ticket.data.repository.TicketRepository
 import cl.mpaz.ticket.data.repository.UsuarioRepository
 import cl.mpaz.ticket.session.SesionActual
@@ -17,8 +19,12 @@ class AppContainer(context: Context) {
     val sesion = SesionActual(context)
     val adjuntos = AdjuntoStorage(context)
     val usuarioRepository: UsuarioRepository = LocalUsuarioRepository(db.usuarioDao())
-    val ticketRepository: TicketRepository =
-        LocalTicketRepository(db.ticketDao(), db.comentarioDao(), db.adjuntoDao())
+
+    // Room + réplica en el microservicio
+    val ticketRepository: TicketRepository = RemoteTicketRepository(
+        local = LocalTicketRepository(db.ticketDao(), db.comentarioDao(), db.adjuntoDao()),
+        api = RetrofitClient.ticketApi
+    )
 }
 
 class MpazApp : Application() {
