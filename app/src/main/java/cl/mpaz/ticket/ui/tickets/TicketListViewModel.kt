@@ -15,6 +15,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
+import cl.mpaz.ticket.data.repository.ClimaRepository
+import cl.mpaz.ticket.data.repository.descripcionClima
+import kotlinx.coroutines.launch
+
 /** Pestañas de la lista: todos los roles ven todos los tickets y pueden acotar la vista. */
 enum class VistaTickets(val etiqueta: String) {
     TODOS("Todos"),
@@ -24,7 +28,8 @@ enum class VistaTickets(val etiqueta: String) {
 
 class TicketListViewModel(
     repository: TicketRepository,
-    private val sesion: SesionActual
+    private val sesion: SesionActual,
+    private val climaRepository: ClimaRepository = ClimaRepository()
 ) : ViewModel() {
 
     val usuario: StateFlow<Usuario?> = sesion.usuario
@@ -52,6 +57,23 @@ class TicketListViewModel(
 
     fun seleccionarFiltro(estado: EstadoTicket?) {
         _filtro.value = estado
+    }
+
+    // Clima desde la API externa
+    private val _clima = MutableStateFlow("Cargando clima...")
+    val clima: StateFlow<String> = _clima.asStateFlow()
+
+    init {
+        cargarClima()
+    }
+
+    fun cargarClima() {
+        viewModelScope.launch {
+            _clima.value = climaRepository.obtenerClimaSantiago().fold(
+                onSuccess = { "Santiago: ${it.temperatura.toInt()}°C, ${descripcionClima(it.codigo)}" },
+                onFailure = { "Clima no disponible" }
+            )
+        }
     }
 
     fun cerrarSesion() = sesion.cerrar()
