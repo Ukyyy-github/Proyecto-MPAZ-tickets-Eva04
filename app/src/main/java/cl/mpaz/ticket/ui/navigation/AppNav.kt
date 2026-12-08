@@ -1,5 +1,9 @@
 package cl.mpaz.ticket.ui.navigation
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -18,6 +22,8 @@ import androidx.navigation.navArgument
 import cl.mpaz.ticket.AppContainer
 import cl.mpaz.ticket.ui.auth.AuthViewModel
 import cl.mpaz.ticket.ui.auth.LoginScreen
+import cl.mpaz.ticket.ui.auth.RecuperarScreen
+import cl.mpaz.ticket.ui.auth.RecuperarViewModel
 import cl.mpaz.ticket.ui.auth.RegisterScreen
 import cl.mpaz.ticket.ui.perfil.PerfilScreen
 import cl.mpaz.ticket.ui.perfil.PerfilViewModel
@@ -32,6 +38,7 @@ object Rutas {
     const val SPLASH = "splash"
     const val LOGIN = "login"
     const val REGISTRO = "registro"
+    const val RECUPERAR = "recuperar"
     const val LISTA = "tickets"
     const val PERFIL = "perfil"
     const val FORMULARIO = "formulario?ticketId={ticketId}"
@@ -54,7 +61,8 @@ fun AppNav(container: AppContainer) {
     LaunchedEffect(sesionLista, usuario) {
         if (!sesionLista) return@LaunchedEffect
         val ruta = navController.currentBackStackEntry?.destination?.route ?: Rutas.SPLASH
-        val enAutenticacion = ruta == Rutas.SPLASH || ruta == Rutas.LOGIN || ruta == Rutas.REGISTRO
+        val enAutenticacion = ruta == Rutas.SPLASH || ruta == Rutas.LOGIN ||
+            ruta == Rutas.REGISTRO || ruta == Rutas.RECUPERAR
         if (usuario != null && enAutenticacion) {
             navController.navigate(Rutas.LISTA) {
                 popUpTo(navController.graph.id) { inclusive = true }
@@ -66,7 +74,15 @@ fun AppNav(container: AppContainer) {
         }
     }
 
-    NavHost(navController = navController, startDestination = Rutas.SPLASH) {
+    // Transiciones suaves entre pantallas: la nueva entra deslizándose y la anterior se desvanece.
+    NavHost(
+        navController = navController,
+        startDestination = Rutas.SPLASH,
+        enterTransition = { slideInHorizontally(initialOffsetX = { it / 4 }) + fadeIn() },
+        exitTransition = { fadeOut() },
+        popEnterTransition = { fadeIn() },
+        popExitTransition = { slideOutHorizontally(targetOffsetX = { it / 4 }) + fadeOut() }
+    ) {
         composable(Rutas.SPLASH) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -75,7 +91,15 @@ fun AppNav(container: AppContainer) {
         composable(Rutas.LOGIN) {
             LoginScreen(
                 viewModel = authViewModel,
-                onIrARegistro = { navController.navigate(Rutas.REGISTRO) }
+                onIrARegistro = { navController.navigate(Rutas.REGISTRO) },
+                onIrARecuperar = { navController.navigate(Rutas.RECUPERAR) }
+            )
+        }
+        composable(Rutas.RECUPERAR) {
+            val vm: RecuperarViewModel = viewModel(factory = Fabricas.recuperar(container))
+            RecuperarScreen(
+                viewModel = vm,
+                onVolver = { navController.popBackStack() }
             )
         }
         composable(Rutas.REGISTRO) {

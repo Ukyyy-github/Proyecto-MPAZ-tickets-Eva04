@@ -18,4 +18,13 @@ interface UsuarioRepository {
 
     suspend fun actualizarNombre(id: Long, nombre: String): Result<Usuario>
     suspend fun cambiarPassword(id: Long, actual: String, nueva: String): Result<Unit>
+
+    /**
+     * Recuperación de contraseña, paso 1: genera un código de 6 dígitos para el correo indicado.
+     * Devuelve el código porque la app no tiene servidor de correo (simula el envío por email).
+     */
+    suspend fun solicitarCodigoRecuperacion(correo: String): Result<String>
+
+    /** Recuperación de contraseña, paso 2: valida el código y guarda la nueva contraseña. */
+    suspend fun restablecerPassword(correo: String, codigo: String, nueva: String): Result<Unit>
 }

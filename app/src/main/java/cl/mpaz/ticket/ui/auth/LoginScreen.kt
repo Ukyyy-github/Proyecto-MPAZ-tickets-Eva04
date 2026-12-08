@@ -31,10 +31,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import cl.mpaz.ticket.ui.components.CampoFormulario
+import cl.mpaz.ticket.ui.components.MensajeError
 import cl.mpaz.ticket.util.Validadores
 
 @Composable
-fun LoginScreen(viewModel: AuthViewModel, onIrARegistro: () -> Unit) {
+fun LoginScreen(
+    viewModel: AuthViewModel,
+    onIrARegistro: () -> Unit,
+    onIrARecuperar: () -> Unit
+) {
     var correo by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var intento by rememberSaveable { mutableStateOf(false) }
@@ -94,10 +99,7 @@ fun LoginScreen(viewModel: AuthViewModel, onIrARegistro: () -> Unit) {
                 imeAction = ImeAction.Done
             )
 
-            error?.let {
-                Spacer(Modifier.height(8.dp))
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            }
+            MensajeError(error)
 
             Spacer(Modifier.height(16.dp))
             Button(onClick = ::ingresar, enabled = !cargando, modifier = Modifier.fillMaxWidth()) {
@@ -107,6 +109,7 @@ fun LoginScreen(viewModel: AuthViewModel, onIrARegistro: () -> Unit) {
                     Text("Ingresar")
                 }
             }
+            TextButton(onClick = onIrARecuperar) { Text("¿Olvidaste tu contraseña?") }
             TextButton(onClick = onIrARegistro) { Text("¿No tienes cuenta? Regístrate") }
 
             Spacer(Modifier.height(24.dp))

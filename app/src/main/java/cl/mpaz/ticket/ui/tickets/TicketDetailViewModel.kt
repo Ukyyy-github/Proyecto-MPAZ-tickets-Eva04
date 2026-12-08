@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.mpaz.ticket.data.AdjuntoStorage
+import cl.mpaz.ticket.data.FotoPendiente
 import cl.mpaz.ticket.data.repository.TicketRepository
 import cl.mpaz.ticket.data.repository.UsuarioRepository
 import cl.mpaz.ticket.model.Adjunto
@@ -13,13 +14,18 @@ import cl.mpaz.ticket.model.Prioridad
 import cl.mpaz.ticket.model.Ticket
 import cl.mpaz.ticket.model.Usuario
 import cl.mpaz.ticket.session.SesionActual
+import cl.mpaz.ticket.util.LimiteAdjuntosException
+import cl.mpaz.ticket.util.MpazException
+import cl.mpaz.ticket.util.PermisoDenegadoException
 import cl.mpaz.ticket.util.ReglasTicket
+import cl.mpaz.ticket.util.mensajeParaUsuario
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 class TicketDetailViewModel(
     private val repository: TicketRepository,
@@ -74,7 +80,7 @@ class TicketDetailViewModel(
     fun adjuntarArchivos(uris: List<Uri>) {
         if (uris.isEmpty()) return
         if (adjuntos.value.size + uris.size > ReglasTicket.MAX_ADJUNTOS) {
-            _error.value = "Máximo ${ReglasTicket.MAX_ADJUNTOS} documentos por ticket"
+            _error.value = LimiteAdjuntosException(ReglasTicket.MAX_ADJUNTOS).mensajeUsuario()
             return
         }
         ejecutar { autor ->
@@ -85,6 +91,31 @@ class TicketDetailViewModel(
                 )
             }
         }
+    }
+
+    // ---- Cámara (recurso nativo) ----
+
+    fun nuevaFoto(): FotoPendiente = almacen.nuevaFoto()
+
+    fun fotoCapturada(ruta: String) {
+        if (adjuntos.value.size >= ReglasTicket.MAX_ADJUNTOS) {
+            almacen.eliminar(ruta)
+            _error.value = LimiteAdjuntosException(ReglasTicket.MAX_ADJUNTOS).mensajeUsuario()
+            return
+        }
+        ejecutar { autor ->
+            val foto = almacen.registrarFoto(ruta)
+            repository.agregarAdjunto(ticketId, foto.nombre, foto.tipoMime, foto.ruta, foto.tamano, autor)
+        }
+    }
+
+    fun fotoCancelada(ruta: String) = almacen.eliminar(ruta)
+
+    fun permisoCamaraDenegado() {
+        _error.value = PermisoDenegadoException(
+            permiso = "CAMERA",
+            detalle = "Necesitamos el permiso de cámara para tomar la foto."
+        ).mensajeUsuario()
     }
 
     fun quitarAdjunto(adjunto: Adjunto) =
@@ -114,8 +145,12 @@ class TicketDetailViewModel(
         viewModelScope.launch {
             try {
                 bloque(autor)
+            } catch (e: MpazException) {
+                _error.value = e.mensajeUsuario()
+            } catch (e: IOException) {
+                _error.value = "No se pudo leer o guardar el archivo"
             } catch (e: Exception) {
-                _error.value = e.message ?: "No se pudo completar la acción"
+                _error.value = e.mensajeParaUsuario("No se pudo completar la acción")
             }
         }
     }

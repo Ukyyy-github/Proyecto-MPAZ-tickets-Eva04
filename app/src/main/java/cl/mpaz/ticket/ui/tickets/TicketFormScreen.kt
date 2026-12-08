@@ -2,9 +2,14 @@ package cl.mpaz.ticket.ui.tickets
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -37,6 +42,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cl.mpaz.ticket.model.Categoria
 import cl.mpaz.ticket.ui.components.CampoFormulario
+import cl.mpaz.ticket.ui.components.ImagenTicket
+import cl.mpaz.ticket.ui.components.MensajeError
+import cl.mpaz.ticket.ui.components.rememberCapturadorFoto
 import cl.mpaz.ticket.ui.components.SelectorDropdown
 import cl.mpaz.ticket.util.ReglasTicket
 import cl.mpaz.ticket.util.Validadores
@@ -78,6 +86,13 @@ fun TicketFormScreen(
     val selectorDocumentos = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
     ) { uris -> viewModel.agregarArchivos(uris) }
+
+    val tomarFoto = rememberCapturadorFoto(
+        nuevaFoto = viewModel::nuevaFoto,
+        alCapturar = viewModel::fotoCapturada,
+        alCancelar = viewModel::fotoCancelada,
+        alDenegar = viewModel::permisoCamaraDenegado
+    )
 
     val errorTitulo = if (intento) Validadores.tituloTicket(titulo) else null
     val errorUbicacion = if (intento) Validadores.ubicacion(ubicacion) else null
@@ -160,6 +175,18 @@ fun TicketFormScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+                        if (archivo.tipoMime.startsWith("image/")) {
+                            // Miniatura con bordes redondeados y contorno, coherente con el resto de la UI
+                            ImagenTicket(
+                                fuente = archivo.ruta,
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
+                                anchoMaximo = 200
+                            )
+                            Spacer(Modifier.width(12.dp))
+                        }
                         Column(Modifier.weight(1f)) {
                             Text(
                                 archivo.nombre,
@@ -180,11 +207,13 @@ fun TicketFormScreen(
                     onClick = { selectorDocumentos.launch(arrayOf("*/*")) },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(if (pendientes.isEmpty()) "Adjuntar documentos" else "Adjuntar más documentos") }
+                OutlinedButton(
+                    onClick = tomarFoto,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Tomar foto con la cámara") }
             }
 
-            error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            }
+            MensajeError(error)
 
             Button(
                 onClick = ::enviar,

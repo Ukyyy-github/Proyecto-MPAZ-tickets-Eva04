@@ -1,5 +1,6 @@
 package cl.mpaz.ticket.data.remote
 
+import cl.mpaz.ticket.BuildConfig
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -9,9 +10,9 @@ import retrofit2.converter.gson.GsonConverterFactory
 // Crea los servicios Retrofit. Cada servicio tiene su propia URL base.
 object RetrofitClient {
 
-    // Microservicio propio: IP de tu PC en la red Wi-Fi (el celu no puede usar localhost).
-    // En el emulador de Android Studio sería http://10.0.2.2:8080/
-    private const val URL_MICROSERVICIO = "http://192.168.100.134:8080/"
+    // Se define en build.gradle.kts (propiedad -Pmpaz.url). Por defecto: 10.0.2.2 (emulador).
+    // En un celular físico hay que usar la IP del PC en la misma red Wi-Fi.
+    private val URL_MICROSERVICIO: String = BuildConfig.URL_MICROSERVICIO
 
     private val http = OkHttpClient.Builder()
         .connectTimeout(4, TimeUnit.SECONDS) // si el servidor está apagado, no deja la app colgada

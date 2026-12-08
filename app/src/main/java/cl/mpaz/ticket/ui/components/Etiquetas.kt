@@ -1,11 +1,13 @@
 package cl.mpaz.ticket.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -14,10 +16,13 @@ import cl.mpaz.ticket.model.Prioridad
 
 @Composable
 private fun Etiqueta(texto: String, fondo: Color, contenido: Color, modifier: Modifier) {
-    Surface(color = fondo, shape = RoundedCornerShape(50), modifier = modifier) {
+    // El color cambia con una transición suave cuando se actualiza el estado o la prioridad
+    val fondoAnimado by animateColorAsState(fondo, label = "fondoEtiqueta")
+    val contenidoAnimado by animateColorAsState(contenido, label = "textoEtiqueta")
+    Surface(color = fondoAnimado, shape = RoundedCornerShape(50), modifier = modifier) {
         Text(
             text = texto,
-            color = contenido,
+            color = contenidoAnimado,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
         )

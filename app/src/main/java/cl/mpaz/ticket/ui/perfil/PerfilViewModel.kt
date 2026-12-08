@@ -7,6 +7,7 @@ import cl.mpaz.ticket.data.repository.UsuarioRepository
 import cl.mpaz.ticket.model.EstadoTicket
 import cl.mpaz.ticket.model.Usuario
 import cl.mpaz.ticket.session.SesionActual
+import cl.mpaz.ticket.util.mensajeParaUsuario
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -58,7 +59,7 @@ class PerfilViewModel(
                     sesion.actualizarUsuario(it)
                     _aviso.value = "Nombre actualizado"
                 }
-                .onFailure { _aviso.value = it.message ?: "No se pudo actualizar el nombre" }
+                .onFailure { _aviso.value = it.mensajeParaUsuario("No se pudo actualizar el nombre") }
         }
     }
 
@@ -70,7 +71,7 @@ class PerfilViewModel(
                     _aviso.value = "Contraseña actualizada"
                     alExito()
                 }
-                .onFailure { _aviso.value = it.message ?: "No se pudo cambiar la contraseña" }
+                .onFailure { _aviso.value = it.mensajeParaUsuario("No se pudo cambiar la contraseña") }
         }
     }
 

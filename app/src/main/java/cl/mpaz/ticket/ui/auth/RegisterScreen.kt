@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import cl.mpaz.ticket.model.Rol
 import cl.mpaz.ticket.ui.components.CampoFormulario
+import cl.mpaz.ticket.ui.components.MensajeError
 import cl.mpaz.ticket.ui.components.SelectorDropdown
 import cl.mpaz.ticket.util.Validadores
 
@@ -106,9 +107,7 @@ fun RegisterScreen(viewModel: AuthViewModel, onVolver: () -> Unit) {
                 error = errorConfirmacion, esPassword = true, imeAction = ImeAction.Done
             )
 
-            error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            }
+            MensajeError(error)
 
             Spacer(Modifier.height(8.dp))
             Button(onClick = ::crearCuenta, enabled = !cargando, modifier = Modifier.fillMaxWidth()) {

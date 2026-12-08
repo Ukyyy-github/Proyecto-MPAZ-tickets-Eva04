@@ -6,6 +6,7 @@ import cl.mpaz.ticket.data.repository.UsuarioRepository
 import cl.mpaz.ticket.model.Rol
 import cl.mpaz.ticket.model.Usuario
 import cl.mpaz.ticket.session.SesionActual
+import cl.mpaz.ticket.util.mensajeParaUsuario
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,7 +42,7 @@ class AuthViewModel(
             _error.value = null
             repository.iniciarSesion(correo, password)
                 .onSuccess { sesion.iniciar(it) }
-                .onFailure { _error.value = it.message ?: "No se pudo iniciar sesión" }
+                .onFailure { _error.value = it.mensajeParaUsuario("No se pudo iniciar sesión") }
             _cargando.value = false
         }
     }
@@ -52,7 +53,7 @@ class AuthViewModel(
             _error.value = null
             repository.registrar(nombre, correo, password, rol)
                 .onSuccess { sesion.iniciar(it) }
-                .onFailure { _error.value = it.message ?: "No se pudo crear la cuenta" }
+                .onFailure { _error.value = it.mensajeParaUsuario("No se pudo crear la cuenta") }
             _cargando.value = false
         }
     }

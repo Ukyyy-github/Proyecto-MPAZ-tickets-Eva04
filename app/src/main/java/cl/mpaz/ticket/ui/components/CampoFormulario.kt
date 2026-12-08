@@ -1,6 +1,17 @@
 package cl.mpaz.ticket.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -21,7 +32,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 
-/** Campo de texto con validación visual (mensaje de error o texto de ayuda debajo). */
+/** Campo de texto con validación visual: borde rojo, ícono de error animado y mensaje debajo. */
 @Composable
 fun CampoFormulario(
     valor: String,
@@ -56,9 +67,24 @@ fun CampoFormulario(
         ),
         visualTransformation =
             if (esPassword && !visible) PasswordVisualTransformation() else VisualTransformation.None,
-        trailingIcon = if (esPassword) ({
-            TextButton(onClick = { visible = !visible }) { Text(if (visible) "Ocultar" else "Ver") }
-        }) else null
+        trailingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AnimatedVisibility(
+                    visible = error != null,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut()
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Error,
+                        contentDescription = "Campo con error",
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
+                if (esPassword) {
+                    TextButton(onClick = { visible = !visible }) { Text(if (visible) "Ocultar" else "Ver") }
+                }
+            }
+        }
     )
 }
 

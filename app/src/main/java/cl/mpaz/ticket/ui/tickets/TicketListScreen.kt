@@ -165,7 +165,11 @@ fun TicketListScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(tickets, key = { it.id }) { ticket ->
-                        TicketCard(ticket = ticket, onClick = { onAbrirTicket(ticket.id) })
+                        TicketCard(
+                            ticket = ticket,
+                            onClick = { onAbrirTicket(ticket.id) },
+                            modifier = Modifier.animateItem() // reordena/entra/sale con animación
+                        )
                     }
                 }
             }
@@ -174,8 +178,8 @@ fun TicketListScreen(
 }
 
 @Composable
-private fun TicketCard(ticket: Ticket, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+private fun TicketCard(ticket: Ticket, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

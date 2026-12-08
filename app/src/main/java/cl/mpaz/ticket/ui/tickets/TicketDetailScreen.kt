@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,6 +62,7 @@ import cl.mpaz.ticket.ui.components.CampoFormulario
 import cl.mpaz.ticket.ui.components.EtiquetaEstado
 import cl.mpaz.ticket.ui.components.ImagenTicket
 import cl.mpaz.ticket.ui.components.SelectorDropdown
+import cl.mpaz.ticket.ui.components.rememberCapturadorFoto
 import cl.mpaz.ticket.util.ReglasTicket
 import cl.mpaz.ticket.util.Validadores
 import cl.mpaz.ticket.util.formatearFecha
@@ -100,6 +102,13 @@ fun TicketDetailScreen(
     val selectorDocumentos = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
     ) { uris -> viewModel.adjuntarArchivos(uris) }
+
+    val tomarFoto = rememberCapturadorFoto(
+        nuevaFoto = viewModel::nuevaFoto,
+        alCapturar = viewModel::fotoCapturada,
+        alCancelar = viewModel::fotoCancelada,
+        alDenegar = viewModel::permisoCamaraDenegado
+    )
 
     fun abrirAdjunto(adjunto: Adjunto) {
         val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -239,6 +248,10 @@ fun TicketDetailScreen(
                                 onClick = { selectorDocumentos.launch(arrayOf("*/*")) },
                                 modifier = Modifier.fillMaxWidth()
                             ) { Text("Adjuntar documentos") }
+                            OutlinedButton(
+                                onClick = tomarFoto,
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Tomar foto con la cámara") }
                         }
                     }
                 }
@@ -390,7 +403,10 @@ private fun FilaAdjunto(adjunto: Adjunto, onAbrir: () -> Unit, onQuitar: (() -> 
         if (adjunto.tipoMime.startsWith("image/")) {
             ImagenTicket(
                 fuente = adjunto.ruta,
-                modifier = Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)),
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
                 anchoMaximo = 200
             )
         } else {

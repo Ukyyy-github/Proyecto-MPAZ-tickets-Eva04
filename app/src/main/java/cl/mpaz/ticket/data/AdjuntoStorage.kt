@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
+import cl.mpaz.ticket.util.ArchivoInvalidoException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -16,6 +17,9 @@ data class ArchivoCopiado(
     val ruta: String,
     val tamano: Long
 )
+
+/** Foto que se va a tomar: archivo destino en la carpeta privada y su Uri (FileProvider) para la cámara. */
+class FotoPendiente(val ruta: String, val uri: Uri)
 
 /** Guarda los documentos adjuntos (cualquier tipo) en la carpeta privada de la app. */
 class AdjuntoStorage(context: Context) {
@@ -37,19 +41,39 @@ class AdjuntoStorage(context: Context) {
                 }
             }
         }
-        require(tamanoDeclarado <= MAX_BYTES) { "\"$nombre\" supera los 10 MB" }
+        if (tamanoDeclarado > MAX_BYTES) throw ArchivoInvalidoException("\"$nombre\" supera los 10 MB")
 
         val tipo = resolver.getType(uri) ?: tipoPorExtension(nombre)
         val destino = File(carpeta, "${System.currentTimeMillis()}_${limpiarNombre(nombre)}")
-        resolver.openInputStream(uri).use { entrada ->
-            requireNotNull(entrada) { "No se pudo leer \"$nombre\"" }
+        resolver.openInputStream(uri).use { flujo ->
+            val entrada = flujo ?: throw ArchivoInvalidoException("No se pudo leer \"$nombre\"")
             destino.outputStream().use { salida -> entrada.copyTo(salida) }
         }
         if (destino.length() > MAX_BYTES) {
             destino.delete()
-            throw IllegalArgumentException("\"$nombre\" supera los 10 MB")
+            throw ArchivoInvalidoException("\"$nombre\" supera los 10 MB")
         }
         ArchivoCopiado(nombre, tipo, destino.absolutePath, destino.length())
+    }
+
+    /** Prepara el archivo donde la cámara dejará la foto. */
+    fun nuevaFoto(): FotoPendiente {
+        val archivo = File(carpeta, "${System.currentTimeMillis()}_foto.jpg")
+        return FotoPendiente(archivo.absolutePath, uriParaAbrir(archivo.absolutePath))
+    }
+
+    /** Valida que la cámara realmente dejó una foto y la convierte en un adjunto. */
+    fun registrarFoto(ruta: String): ArchivoCopiado {
+        val archivo = File(ruta)
+        if (!archivo.exists() || archivo.length() == 0L) {
+            archivo.delete()
+            throw ArchivoInvalidoException("No se pudo guardar la foto")
+        }
+        if (archivo.length() > MAX_BYTES) {
+            archivo.delete()
+            throw ArchivoInvalidoException("La foto supera los 10 MB")
+        }
+        return ArchivoCopiado(archivo.name, "image/jpeg", archivo.absolutePath, archivo.length())
     }
 
     fun eliminar(ruta: String) {

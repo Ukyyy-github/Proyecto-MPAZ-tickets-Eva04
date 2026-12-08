@@ -60,6 +60,12 @@ object Validadores {
         else -> null
     }
 
+    fun codigoRecuperacion(valor: String): String? = when {
+        valor.isBlank() -> "Ingresa el código"
+        !valor.trim().matches(Regex("^\\d{6}$")) -> "El código tiene 6 dígitos"
+        else -> null
+    }
+
     fun comentario(valor: String): String? =
         if (valor.isBlank()) "Escribe un comentario" else null
 }

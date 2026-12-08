@@ -8,6 +8,8 @@ import cl.mpaz.ticket.model.EstadoTicket
 import cl.mpaz.ticket.model.Prioridad
 import cl.mpaz.ticket.model.Ticket
 import cl.mpaz.ticket.model.Usuario
+import retrofit2.HttpException
+import java.io.IOException
 
 /**
  * Decorador del repositorio local: Room sigue siendo el almacenamiento de la app y,
@@ -80,8 +82,16 @@ class RemoteTicketRepository(
     private suspend fun intentar(accion: String, bloque: suspend () -> Unit) {
         try {
             bloque()
+        } catch (e: IOException) {
+            // Sin red o servidor apagado: el cambio ya quedó en Room
+            Log.w("RemoteTicketRepo", "Sin conexión al intentar $accion: ${e.message}")
+        } catch (e: HttpException) {
+            // El servidor respondió con error (4xx/5xx)
+            Log.w("RemoteTicketRepo", "El servidor rechazó $accion (HTTP ${e.code()})")
+
         } catch (e: Exception) {
-            Log.w("RemoteTicketRepo", "No se pudo $accion: ${e.message}")
+            // Respuesta inesperada (por ejemplo, JSON mal formado): tampoco debe tumbar la app
+            Log.w("RemoteTicketRepo", "Error inesperado al intentar $accion: ${e.message}")
         }
     }
 }

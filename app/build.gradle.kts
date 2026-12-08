@@ -4,6 +4,11 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// URL del microservicio. Por defecto sirve para el emulador (10.0.2.2 = el PC que lo aloja).
+// Para un celular físico: ./gradlew assembleRelease -Pmpaz.url=http://IP_DEL_PC:8080/
+// (o definir mpaz.url en gradle.properties). Ver README.
+val urlMicroservicio: String = (findProperty("mpaz.url") as String?) ?: "http://10.0.2.2:8080/"
+
 android {
     namespace = "cl.mpaz.ticket"
     compileSdk {
@@ -17,6 +22,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "URL_MICROSERVICIO", "\"$urlMicroservicio\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -43,6 +49,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

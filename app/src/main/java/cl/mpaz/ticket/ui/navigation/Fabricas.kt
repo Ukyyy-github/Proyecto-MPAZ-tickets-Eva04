@@ -5,6 +5,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import cl.mpaz.ticket.AppContainer
 import cl.mpaz.ticket.ui.auth.AuthViewModel
+import cl.mpaz.ticket.ui.auth.RecuperarViewModel
 import cl.mpaz.ticket.ui.perfil.PerfilViewModel
 import cl.mpaz.ticket.ui.tickets.TicketDetailViewModel
 import cl.mpaz.ticket.ui.tickets.TicketFormViewModel
@@ -14,6 +15,10 @@ import cl.mpaz.ticket.ui.tickets.TicketListViewModel
 object Fabricas {
     fun auth(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer { AuthViewModel(c.usuarioRepository, c.sesion) }
+    }
+
+    fun recuperar(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer { RecuperarViewModel(c.usuarioRepository) }
     }
 
     fun lista(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
